@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin — One Store</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h2>Administration</h2>
+  <form id="connexion">
+    <input id="email" type="email" placeholder="E-mail" required>
+    <input id="mdp" type="password" placeholder="Mot de passe" required>
+    <button class="btn">Se connecter</button>
+  </form>
+  <div id="espace" hidden>
+    <form id="ajout">
+      <label>Nom <input id="nom" required></label>
+      <label>Prix (FCFA) <input id="prix" type="number" min="1" required></label>
+      <label>Catégorie <select id="cat"><option>Homme</option><option>Femme</option><option>Enfant</option></select></label>
+      <label>Pointures <input id="tailles" placeholder="39, 40, 41" required></label>
+      <div id="lignesCouleurs"></div>
+      <button type="button" class="btn" id="plus">Ajouter une couleur</button>
+      <button class="btn" id="envoyer">Enregistrer</button>
+    </form>
+    <div id="liste"></div>
+  </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
+<script src="config.js"></script>
+<script>
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = s => document.querySelector(s);
+function ligne(){
+  const d = document.createElement("div");
+  d.className = "couleur";
+  d.innerHTML = `<label>Nom de la couleur <input class="cnom" required></label>
+    <label>Teinte <input class="chex" type="color"></label>
+    <label>Photo <input class="cphoto" type="file" accept="image/*" required></label>`;
+  $("#lignesCouleurs").appendChild(d);
+}
+$("#plus").onclick = ligne;
+ligne();
+async function reduire(fichier){
+  const img = await createImageBitmap(fichier);
+  const r = Math.min(1, 900 / Math.max(img.width, img.height));
+  const c = document.createElement("canvas");
+  c.width = img.width * r; c.height = img.height * r;
+  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+  return new Promise(ok => c.toBlob(ok, "image/jpeg", 0.85));
+}
+async function lister(){
+  const {data} = await db.from("produits").select("id,nom").order("cree_le", {ascending:false});
+  $("#liste").innerHTML = "";
+  (data || []).forEach(p => {
+    const d = document.createElement("div");
+    d.className = "ligne";
+    d.innerHTML = "<span></span><button>Supprimer</button>";
+    d.querySelector("span").textContent = p.nom;
+    d.querySelector("button").onclick = async () => {
+      if (!confirm("Supprimer ce produit ?")) return;
+      const {error} = await db.from("produits").delete().eq("id", p.id);
+      if (error) alert(error.message);
+      lister();
+    };
+    $("#liste").appendChild(d);
+  });
+}
+function ouvrir(){ $("#connexion").hidden = true; $("#espace").hidden = false; lister(); }
+$("#connexion").onsubmit = async e => {
+  e.preventDefault();
+  const {error} = await db.auth.signInWithPassword({email:$("#email").value, password:$("#mdp").value});
+  if (error) alert("Connexion refusée."); else ouvrir();
+};
+db.auth.getSession().then(({data}) => { if (data.session) ouvrir(); });
+$("#ajout").onsubmit = async e => {
+  e.preventDefault();
+  $("#envoyer").disabled = true;
+  try {
+    const couleurs = [];
+    for (const d of document.querySelectorAll(".couleur")) {
+      const chemin = crypto.randomUUID() + ".jpg";
+      const photo = await reduire(d.querySelector(".cphoto").files[0]);
+      const {error} = await db.storage.from("photos").upload(chemin, photo, {contentType:"image/jpeg"});
+      if (error) throw error;
+      couleurs.push({nom:d.querySelector(".cnom").value.trim(), hex:d.querySelector(".chex").value,
+        photo:db.storage.from("photos").getPublicUrl(chemin).data.publicUrl});
+    }
+    const tailles = $("#tailles").value.split(/[,\s]+/).filter(Boolean);
+    const {error} = await db.from("produits").insert({nom:$("#nom").value.trim(), prix:Number($("#prix").value), categorie:$("#cat").value, tailles, couleurs});
+    if (error) throw error;
+    alert("Produit ajouté.");
+    e.target.reset(); $("#lignesCouleurs").innerHTML = ""; ligne(); lister();
+  } catch (err) { alert("Erreur : " + err.message); }
+  $("#envoyer").disabled = false;
+};
+</script>
+</body>
+</html>

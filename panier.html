@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mon panier — One Store</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <a class="icone" href="index.html" aria-label="Retour"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
+  <span class="logo">MON PANIER</span>
+  <span class="icone"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg><b id="compteur">0</b></span>
+</header>
+<main>
+  <div id="lignes"></div>
+  <p><b>Total : <span id="total"></span></b><br>Livraison confirmée par téléphone.</p>
+  <form id="commande">
+    <label>Nom et prénom <input name="nom" required></label>
+    <label>Téléphone <input name="tel" type="tel" required></label>
+    <label>Commune <select name="commune" id="commune" required><option value="">Choisir…</option></select></label>
+    <label>Quartier et repère <textarea name="repere" required></textarea></label>
+    <label>Paiement à la réception <select name="paiement"><option>Espèces</option><option>Wave</option><option>Orange Money</option><option>MTN MoMo</option></select></label>
+    <button class="btn">Commander sur WhatsApp</button>
+  </form>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

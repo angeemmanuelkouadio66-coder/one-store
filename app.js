@@ -197,3 +197,19 @@ window.alert = function(message){
   fond.onclick = e => { if (e.target === fond) fond.hidden = true; };
   animer();
 })();
+// Grande photo d'accueil
+(async function(){
+  const hero = $(".hero");
+  if (!hero) return;
+  const {data} = await db.from("produits").select("nom,couleurs").order("cree_le", {ascending:false}).limit(1);
+  const img = document.createElement("img");
+  img.className = "hero-photo";
+  img.alt = "Chaussures One Store";
+  img.onerror = () => {
+    img.onerror = () => img.remove();
+    if (data?.length) img.src = data[0].couleurs[0].photo;
+    else img.remove();
+  };
+  img.src = "hero.jpg";
+  hero.prepend(img);
+})();

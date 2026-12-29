@@ -140,3 +140,60 @@ window.alert = function(message){
   document.body.appendChild(fond);
   boite.animate([{opacity:0, transform:"translateY(30px)"}, {opacity:1, transform:"none"}], 250);
 };
+// Menu + Comment commander (page d'accueil)
+(function(){
+  if (!$("#produits")) return;
+
+  // Section Comment commander
+  const section = document.createElement("section");
+  section.id = "commander";
+  section.style.cssText = "max-width:1000px;margin:auto;padding:30px 12px;scroll-margin-top:60px";
+  const etapes = [
+    ["Choisissez", "Votre modèle, sa couleur et votre pointure."],
+    ["Ajoutez au panier", "Puis ouvrez le panier en haut de la page."],
+    ["Remplissez", "Nom, téléphone, commune et repère."],
+    ["Recevez et payez", "Envoyez sur WhatsApp, nous confirmons et vous payez à la réception."]
+  ];
+  section.innerHTML = '<h2 class="anim" style="margin-bottom:16px">Comment commander</h2>' +
+    etapes.map((e,i) => `<div class="ligne anim" style="justify-content:flex-start;border-left:5px solid #e11d2e">
+      <b style="font-size:1.8rem;color:#e11d2e">${i+1}</b><div><b>${e[0]}</b><p>${e[1]}</p></div></div>`).join("");
+  document.querySelector("footer").before(section);
+  $("#collection").style.scrollMarginTop = "60px";
+
+  // Bouton menu
+  const bouton = document.createElement("button");
+  bouton.className = "icone";
+  bouton.setAttribute("aria-label", "Menu");
+  bouton.innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
+  document.querySelector("header nav").appendChild(bouton);
+
+  // Panneau du menu
+  const fond = document.createElement("div");
+  fond.hidden = true;
+  fond.style.cssText = "position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.6)";
+  const menu = document.createElement("div");
+  menu.style.cssText = "position:absolute;top:0;right:0;bottom:0;width:75%;max-width:300px;padding:24px;background:#0d0d0f;color:#fff;border-left:5px solid #e11d2e";
+  fond.appendChild(menu);
+  document.body.appendChild(fond);
+
+  function lien(texte, action){
+    const b = document.createElement("button");
+    b.textContent = texte;
+    b.style.cssText = "display:block;width:100%;padding:15px 0;text-align:left;font-size:1.1rem;font-weight:700;color:#fff;background:none;border:0;border-bottom:1px solid #333";
+    b.onclick = () => { fond.hidden = true; action(); };
+    menu.appendChild(b);
+  }
+  const aller = s => $(s).scrollIntoView();
+  const filtrer = c => { document.querySelector(`[data-cat="${c}"]`).click(); aller("#collection"); };
+
+  lien("Accueil", () => scrollTo(0, 0));
+  lien("Toutes les chaussures", () => filtrer(""));
+  ["Homme","Femme","Enfant"].forEach(c => lien(c, () => filtrer(c)));
+  lien("Comment commander", () => aller("#commander"));
+  lien("Mon panier", () => location.href = "panier.html");
+  lien("Fermer", () => {});
+
+  bouton.onclick = () => fond.hidden = false;
+  fond.onclick = e => { if (e.target === fond) fond.hidden = true; };
+  animer();
+})();

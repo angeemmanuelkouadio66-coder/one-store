@@ -119,3 +119,24 @@ async function demarrer(){
   animer();
 }
 demarrer();
+// Message personnalisé One Store
+window.alert = function(message){
+  document.querySelector("#message")?.remove();
+  const fond = document.createElement("div");
+  fond.id = "message";
+  fond.style.cssText = "position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.6)";
+  const boite = document.createElement("div");
+  boite.style.cssText = "width:100%;max-width:320px;padding:28px 22px;text-align:center;background:#0d0d0f;color:#fff;border-top:6px solid #e11d2e;border-radius:18px;box-shadow:0 20px 50px rgba(0,0,0,.4)";
+  const texte = document.createElement("p");
+  texte.textContent = message;
+  texte.style.cssText = "font-size:1.15rem;font-weight:700";
+  const bouton = document.createElement("button");
+  bouton.textContent = "OK";
+  bouton.className = "btn";
+  bouton.style.width = "100%";
+  bouton.onclick = () => fond.remove();
+  boite.append(texte, bouton);
+  fond.appendChild(boite);
+  document.body.appendChild(fond);
+  boite.animate([{opacity:0, transform:"translateY(30px)"}, {opacity:1, transform:"none"}], 250);
+};

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One Store — Chaussures à Abidjan</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <a class="logo" href="index.html">ONE<span>STORE</span></a>
+  <nav>
+    <button id="favoris" class="icone" aria-label="Favoris"><svg viewBox="0 0 24 24"><path d="M12 21C5 15 3 12 3 8.5a4.5 4.5 0 0 1 9-1 4.5 4.5 0 0 1 9 1C21 12 19 15 12 21z"/></svg><b id="nbfav">0</b></button>
+    <a class="icone" href="panier.html" aria-label="Panier"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg><b id="compteur">0</b></a>
+  </nav>
+</header>
+<div class="hero">
+  <h1 class="anim">Chaque pas,<br><em>avec style.</em></h1>
+  <p class="anim">Vos chaussures livrées à Abidjan. Paiement à la réception.</p>
+  <a class="btn anim" href="#collection">Découvrir</a>
+</div>
+<main id="collection">
+  <div class="filtres">
+    <button class="actif" data-cat="">Tous</button><button data-cat="Homme">Homme</button><button data-cat="Femme">Femme</button><button data-cat="Enfant">Enfant</button>
+  </div>
+  <div id="produits"></div>
+</main>
+<footer>© One Store · Abidjan</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -197,19 +197,37 @@ window.alert = function(message){
   fond.onclick = e => { if (e.target === fond) fond.hidden = true; };
   animer();
 })();
-// Grande photo d'accueil
+// Diaporama d'accueil
 (async function(){
   const hero = $(".hero");
   if (!hero) return;
-  const {data} = await db.from("produits").select("nom,couleurs").order("cree_le", {ascending:false}).limit(1);
-  const img = document.createElement("img");
-  img.className = "hero-photo";
-  img.alt = "Chaussures One Store";
-  img.onerror = () => {
-    img.onerror = () => img.remove();
-    if (data?.length) img.src = data[0].couleurs[0].photo;
-    else img.remove();
-  };
-  img.src = "hero.jpg";
-  hero.prepend(img);
+  const {data, error} = await db.from("produits").select("nom,prix,couleurs").order("cree_le", {ascending:false});
+  if (error || !data.length) return;
+
+  const piste = document.createElement("div");
+  piste.style.cssText = "display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;max-width:520px;margin:0 auto 22px;border-radius:22px;box-shadow:0 14px 30px rgba(225,29,46,.22)";
+
+  data.forEach(p => p.couleurs.forEach(c => {
+    const vue = document.createElement("figure");
+    vue.style.cssText = "position:relative;flex:0 0 100%;scroll-snap-align:start";
+    const img = document.createElement("img");
+    img.src = c.photo;
+    img.alt = `${p.nom} ${c.nom}`;
+    img.style.cssText = "display:block;width:100%;aspect-ratio:4/3;object-fit:cover";
+    const texte = document.createElement("figcaption");
+    texte.textContent = `${p.nom} · ${fcfa(p.prix)}`;
+    texte.style.cssText = "position:absolute;left:12px;bottom:12px;padding:8px 14px;border-radius:30px;background:#e11d2e;color:#fff;font-weight:700";
+    vue.append(img, texte);
+    vue.onclick = () => $("#collection").scrollIntoView();
+    piste.appendChild(vue);
+  }));
+  hero.prepend(piste);
+
+  let pause = 0;
+  piste.addEventListener("touchstart", () => pause = Date.now() + 6000, {passive:true});
+  setInterval(() => {
+    if (Date.now() < pause) return;
+    const suivant = (Math.round(piste.scrollLeft / piste.clientWidth) + 1) % piste.children.length;
+    piste.scrollTo({left: suivant * piste.clientWidth, behavior:"smooth"});
+  }, 3000);
 })();
